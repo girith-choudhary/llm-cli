@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require("electron");
+import { contextBridge, ipcRenderer } from "electron";
 
 // Keep in sync with src/shared/ipc-channels.js. A sandboxed preload can only
 // require the electron module, so the shared constants cannot be imported

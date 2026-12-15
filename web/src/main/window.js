@@ -1,5 +1,5 @@
-const { BrowserWindow, session } = require("electron");
-const path = require("node:path");
+import { BrowserWindow, session } from "electron";
+import path from "node:path";
 
 const isMac = process.platform === "darwin";
 const isWindows = process.platform === "win32";
@@ -22,7 +22,7 @@ const appearance = isMac
       }
     : {};
 
-function createMainWindow() {
+export function createMainWindow() {
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -65,10 +65,8 @@ function createMainWindow() {
 
 // Deny every permission request (camera, notifications, geolocation, ...)
 // until a feature actually needs one.
-function lockDownSession() {
+export function lockDownSession() {
   session.defaultSession.setPermissionRequestHandler(
     (_webContents, _permission, callback) => callback(false),
   );
 }
-
-module.exports = { createMainWindow, lockDownSession };

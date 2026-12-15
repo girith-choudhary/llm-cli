@@ -1,15 +1,15 @@
-const { app } = require("electron");
-const fs = require("node:fs");
-const path = require("node:path");
+import { app } from "electron";
+import fs from "node:fs";
+import path from "node:path";
 
-const DEFAULTS = Object.freeze({
+export const DEFAULTS = Object.freeze({
   apiBaseUrl: "http://127.0.0.1:8000",
   theme: "system",
 });
 
 // Durable state lives in the main process and is persisted to userData.
 // Renderers only ever hold a synchronized copy of it.
-class SettingsStore {
+export class SettingsStore {
   constructor(filename = "settings.json") {
     this.file = path.join(app.getPath("userData"), filename);
     this.data = { ...DEFAULTS, ...this.#read() };
@@ -45,5 +45,3 @@ class SettingsStore {
     return this.all();
   }
 }
-
-module.exports = { SettingsStore, DEFAULTS };

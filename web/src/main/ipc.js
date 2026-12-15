@@ -1,5 +1,5 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
-const { IPC } = require("../shared/ipc-channels");
+import { app, BrowserWindow, ipcMain } from "electron";
+import { IPC } from "../shared/ipc-channels";
 
 // Allowlist of settings the renderer may read or write, with sanitizers.
 const SETTING_VALIDATORS = {
@@ -34,7 +34,7 @@ function broadcast(channel, payload) {
   }
 }
 
-function registerIpcHandlers(settings) {
+export function registerIpcHandlers(settings) {
   ipcMain.handle(IPC.SETTINGS_GET, (event, key) => {
     assertTrustedSender(event);
     if (!Object.hasOwn(SETTING_VALIDATORS, key)) {
@@ -66,5 +66,3 @@ function registerIpcHandlers(settings) {
     };
   });
 }
-
-module.exports = { registerIpcHandlers };
