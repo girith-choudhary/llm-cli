@@ -1,0 +1,138 @@
+:root {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --accent: #4a90d9;
+  --accent-soft: rgba(74, 144, 217, 0.16);
+  --fg: #1d1d1f;
+  --muted: #6e6e73;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --hover: rgba(0, 0, 0, 0.05);
+
+  /* Liquid Glass material: a tinted layer, a pointer-lit sheen, and a rim. */
+  --glass-x: 82%;
+  --glass-y: 4%;
+  --glass-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+  --glass-sheen: rgba(255, 255, 255, 0.42);
+  --glass-rim: rgba(255, 255, 255, 0.7);
+  --glass-rim-soft: rgba(255, 255, 255, 0.28);
+  --glass-rim-dark: rgba(0, 0, 0, 0.06);
+  --glass-blur: blur(24px) saturate(180%) brightness(1.04);
+  --panel-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
+  --opaque-bg: #f5f5f7;
+  --opaque-panel: #fafafa;
+}
+
+:root[data-theme="dark"] {
+  --fg: #f2f2f7;
+  --muted: #a1a1a6;
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hover: rgba(255, 255, 255, 0.07);
+  --glass-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+  --glass-sheen: rgba(255, 255, 255, 0.14);
+  --glass-rim: rgba(255, 255, 255, 0.3);
+  --glass-rim-soft: rgba(255, 255, 255, 0.1);
+  --glass-rim-dark: rgba(0, 0, 0, 0.4);
+  --panel-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+  --opaque-bg: #1c1c1e;
+  --opaque-panel: #242426;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fg: #f2f2f7;
+    --muted: #a1a1a6;
+    --hairline: rgba(255, 255, 255, 0.09);
+    --hover: rgba(255, 255, 255, 0.07);
+    --glass-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+    --glass-sheen: rgba(255, 255, 255, 0.14);
+    --glass-rim: rgba(255, 255, 255, 0.3);
+    --glass-rim-soft: rgba(255, 255, 255, 0.1);
+    --glass-rim-dark: rgba(0, 0, 0, 0.4);
+    --panel-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+    --opaque-bg: #1c1c1e;
+    --opaque-panel: #242426;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--fg);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* The base layer: translucent tint + blur over native vibrancy, with a
+   specular sheen that follows the pointer and an inset rim on the edges. */
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "left main right";
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at var(--glass-x) var(--glass-y), var(--glass-sheen), transparent 58%),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.06), transparent 40%),
+    var(--glass-tint);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 0 0 1px var(--glass-rim-soft),
+    inset 0 -1px 0 var(--glass-rim-dark);
+}
+
+/* Fallback when the compositor cannot blur: stay legible, just less glassy. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-shell {
+    background: var(--opaque-bg);
+  }
+}
+
+/* Respect the OS accessibility setting instead of forcing translucency. */
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell {
+    background: var(--opaque-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .sidebar-left,
+  .sidebar-right {
+    background: var(--opaque-panel);
+  }
+}
+
+.titlebar-drag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  -webkit-app-region: drag;
+  z-index: 1;
+}
+
+.muted {
+  color: var(--muted);
+  margin: 0;
+}
