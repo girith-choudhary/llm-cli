@@ -30,6 +30,7 @@ namespace glm_ocr
     Inputs preprocess_input(const std::string &prompt,
                             const std::string &image_path);
     std::string apply_chat_template(const std::string &prompt) const;
+    std::vector<float> vision_forward(const Inputs &inputs) const;
 
   private:
     llm::Bpe tokenizer_;

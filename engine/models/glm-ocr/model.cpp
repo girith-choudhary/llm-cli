@@ -5,6 +5,8 @@
 #include "data/image_config.h"
 #include "weights/weights.h"
 
+#include "forward/vision/vision_forward_cogvit.h"
+
 namespace glm_ocr
 {
   GlmOcr::GlmOcr()
@@ -24,6 +26,19 @@ namespace glm_ocr
   std::string GlmOcr::apply_chat_template(const std::string &prompt) const
   {
     return "<|user|>\n<|image|>\n" + prompt + "<|assistant|>\n";
+  }
+
+  std::vector<float> GlmOcr::vision_forward(const Inputs &inputs) const
+  {
+    std::string error;
+    std::vector<float> vision =
+        llm::vision_forward_cogvit(inputs.image, weights(), llm::CogVitConfig{},
+                                   &error);
+    if (!error.empty())
+    {
+      throw std::runtime_error("GLM-OCR: " + error);
+    }
+    return vision;
   }
 
   Inputs GlmOcr::preprocess_input(const std::string &prompt,
