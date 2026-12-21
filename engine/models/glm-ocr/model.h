@@ -28,7 +28,8 @@ namespace glm_ocr
     const llm::Bpe &tokenizer() const { return tokenizer_; }
 
     Inputs preprocess_input(const std::string &prompt,
-                            const llm::Image *image = nullptr);
+                            const std::string &image_path);
+    std::string apply_chat_template(const std::string &prompt) const;
 
   private:
     llm::Bpe tokenizer_;

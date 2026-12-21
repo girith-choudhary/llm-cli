@@ -21,19 +21,44 @@ namespace glm_ocr
     }
   }
 
+  std::string GlmOcr::apply_chat_template(const std::string &prompt) const
+  {
+    return "<|user|>\n<|image|>\n" + prompt + "<|assistant|>\n";
+  }
+
   Inputs GlmOcr::preprocess_input(const std::string &prompt,
-                                  const llm::Image *image)
+                                  const std::string &image_path)
   {
     if (tokenizer_.size() == 0)
     {
       throw std::runtime_error("GLM-OCR: tokenizer not loaded");
     }
-    Inputs inputs;
-    inputs.token_ids = tokenizer_.encode_bpe(prompt);
-    if (image != nullptr)
+
+    llm::Image image;
+    std::string error;
+    if (!llm::load_ppm(image_path, &image, &error))
     {
-      inputs.image = llm::patch_embedding(*image, kImageConfig);
+      throw std::runtime_error("GLM-OCR: failed to load image: " + error);
     }
+
+    Inputs inputs;
+    inputs.image = llm::patch_embedding(image, kImageConfig);
+
+    std::string text = prompt;
+    const std::string image_token = "<|image|>";
+    const size_t pos = text.find(image_token);
+    if (pos != std::string::npos)
+    {
+      const int num_image_tokens = inputs.image.grid_h * inputs.image.grid_w;
+      std::string expanded;
+      for (int i = 0; i < num_image_tokens; ++i)
+      {
+        expanded += image_token;
+      }
+      text.replace(pos, image_token.size(), expanded);
+    }
+
+    inputs.token_ids = tokenizer_.encode_bpe(text);
     return inputs;
   }
 
