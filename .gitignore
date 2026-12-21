@@ -4,4 +4,6 @@ build/
 engine/build/
 *.o
 *.a
-cli/llm
+
+# Local model weights, not part of the project
+/models/

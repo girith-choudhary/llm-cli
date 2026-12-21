@@ -7,7 +7,7 @@ engine:
 
 cli:
 	mkdir -p bin
-	cd cli && go build -o ../bin/llm .
+	cd cli && go build -o ../bin/llm-cli .
 
 test:
 	$(MAKE) -C engine test
