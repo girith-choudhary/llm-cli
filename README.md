@@ -1,64 +1,55 @@
+<div align="center">
+
 # llm-cli
 
-A local LLM runtime for macOS: a Go CLI/backend and a custom C++ inference engine.
-No third-party inference runtime (llama.cpp, ggml, MLX) is used.
+**Local models, implemented from scratch.**
 
-The project is split into exactly two top-level parts:
+A Go CLI and C++ inference engine for macOS.  
+No llama.cpp. No ggml. No MLX.
 
-```
-llm-cli/
-├── cli/      Go: command-line client, HTTP backend, model store, engine runner
-└── engine/   C++: one fully independent implementation per LLM
-```
+[![Go 1.23+](https://img.shields.io/badge/Go-1.23+-00ADD8?style=flat-square&logo=go&logoColor=white)](#quick-start)
+[![C++17](https://img.shields.io/badge/C++-17-00599C?style=flat-square&logo=cplusplus&logoColor=white)](#how-it-works)
+[![Apple Accelerate](https://img.shields.io/badge/macOS-Apple%20Accelerate-000000?style=flat-square&logo=apple&logoColor=white)](#how-it-works)
+[![Status](https://img.shields.io/badge/status-GLM--OCR%20in%20progress-d29922?style=flat-square)](#status)
 
-## Architecture
+</div>
 
-The Go binary has three roles:
+## Models
 
-- **CLI client** (`cli/cmd`) - `run`, `list`, `show`, `create`, `rm`, `serve`.
-- **HTTP backend** (`cli/server`) - serves `/api/*` on `127.0.0.1:11434` and owns
-  the model store under `~/.llm/models`.
-- **Runner manager** (`cli/runner`) - starts the engine binary for a model's
-  architecture and exchanges a small line protocol over stdin/stdout.
+| Model | Size | Task | Status |
+| :--- | ---: | :--- | :--- |
+| **[GLM-OCR](https://huggingface.co/zai-org/GLM-OCR)** | 0.9B | Image → text | **In progress** |
+| **Gemma 4 4B** | 4B | General LLM | Next |
+| **[Whisper](https://github.com/openai/whisper)** | — | Speech → text | Planned |
+| **[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)** | 0.6B / 1.7B | Text → speech | Planned |
 
-The C++ engine has **no common inference core**. Every model lives in its own
-folder under `engine/models/<architecture>/` and implements all six stages:
-weight loading, tokenizer, transformer runtime, forward pass, sampler, and the
-generation/streaming loop. Only the process protocol is shared.
+Roadmap: `GLM-OCR → Gemma 4 4B → Whisper → Qwen3-TTS`.
 
-```
-engine/
-├── models/<architecture>/   self-contained implementation
-└── build/models/<arch>/llm-engine
-```
+## Quick start
 
-A model directory is described by a `manifest` file of `key value` lines
-(`name`, `architecture`, `max_sequence`, ...).
-
-## Why a subprocess instead of cgo?
-
-Keeping the engine in a separate process:
-
-- isolates crashes and leaks from the backend,
-- lets a single model implementation be rebuilt without touching Go,
-- keeps a clean language boundary.
-
-The protocol is documented in `engine/README.md`.
-
-## Build
-
-Requirements: Go 1.23+, Apple clang (Xcode command line tools), make.
+Requires macOS, Xcode Command Line Tools, and Go 1.23+.
 
 ```sh
-make            # builds each engine model binary and bin/llm
-make test       # per-model engine tests + go test
+make            # build engine and CLI
+make test       # run C++ and Go tests
+./bin/llm-cli run glm-ocr
 ```
 
-## Use
+Weights download from Hugging Face on first run. Set `HF_TOKEN` for gated repos.
 
-```sh
-./bin/llm serve                       # start the backend
-./bin/llm create my-model --from path/to/model
-./bin/llm list
-./bin/llm run my-model "hello"
+## How it works
+
 ```
+bin/llm-cli  →  Go runner  →  engine/models/<arch>/llm-engine
+```
+
+- `cli/` handles model downloads, local storage, and process management.
+- `engine/` implements safetensors loading, byte-level BPE, image preprocessing, CogViT vision encoding, and model execution in C++17.
+- Each model lives in `engine/models/<arch>/`, keeping model-specific config and graph code isolated.
+- The engine runs as a subprocess, so crashes stay contained and C++ rebuilds never touch the Go layer.
+
+Uses Apple Accelerate for BLAS. No third-party inference runtime underneath.
+
+## Status
+
+Early build. GLM-OCR is the current focus; Gemma 4 4B is next, followed by Whisper and Qwen3-TTS.

@@ -3,9 +3,10 @@
 #include <stdexcept>
 
 #include "data/image_config.h"
+#include "data/vision_config.h"
 #include "weights/weights.h"
 
-#include "forward/vision/vision_forward_cogvit.h"
+#include "forward/vision/cogvit/vision_forward_cogvit.h"
 
 namespace glm_ocr
 {
@@ -32,7 +33,7 @@ namespace glm_ocr
   {
     std::string error;
     std::vector<float> vision =
-        llm::vision_forward_cogvit(inputs.image, weights(), llm::CogVitConfig{},
+        llm::vision_forward_cogvit(inputs.image, weights(), kVisionConfig,
                                    &error);
     if (!error.empty())
     {
