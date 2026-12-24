@@ -21,7 +21,8 @@ func Needed(name string) bool {
 	switch name {
 	case "config.json", "preprocessor_config.json", "tokenizer.json",
 		"tokenizer_config.json", "generation_config.json", "chat_template.json",
-		"chat_template.jinja":
+		"chat_template.jinja", "processor_config.json",
+		"packed_quant_config.json", "qat_quantization_spec.json":
 		return true
 	}
 	return false

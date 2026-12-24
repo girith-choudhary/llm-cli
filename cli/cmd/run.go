@@ -17,6 +17,11 @@ type modelSpec struct {
 
 var models = map[string]modelSpec{
 	"glm-ocr": {Arch: "glm-ocr", Name: "GLM-OCR", Repo: "zai-org/GLM-OCR"},
+	"glimmer-1.5": {
+		Arch: "glimmer-1.5",
+		Name: "Muse-Glimmer-1.5-30B-INT4",
+		Repo: "meta-models/Muse-Glimmer-1.5-30B-INT4",
+	},
 }
 
 // Run resolves a model, makes sure its weights are on disk (downloading them

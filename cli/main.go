@@ -9,7 +9,7 @@ import (
 
 func usage() {
 	fmt.Fprintln(os.Stderr, "usage: llm-cli run <model>")
-	fmt.Fprintln(os.Stderr, "models: glm-ocr")
+	fmt.Fprintln(os.Stderr, "models: glm-ocr, glimmer-1.5")
 }
 
 func main() {
