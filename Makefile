@@ -1,4 +1,4 @@
-.PHONY: all engine cli test clean
+.PHONY: all engine cli macos test clean
 
 all: engine cli
 
@@ -8,6 +8,9 @@ engine:
 cli:
 	mkdir -p bin
 	cd cli && go build -o ../bin/llm-cli .
+
+macos:
+	$(MAKE) -C macos app
 
 test:
 	$(MAKE) -C engine test

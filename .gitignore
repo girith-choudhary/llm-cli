@@ -1,6 +1,7 @@
 .DS_Store
 bin/
 build/
+.build/
 engine/build/
 *.o
 *.a
